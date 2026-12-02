@@ -1,18 +1,32 @@
-<x-layouts::app :title="__('Dashboard')">
-    <div class="flex h-full w-full flex-1 flex-col gap-4 rounded-xl">
-        <div class="grid auto-rows-min gap-4 md:grid-cols-3">
-            <div class="relative aspect-video overflow-hidden rounded-xl border border-neutral-200 dark:border-neutral-700">
-                <x-placeholder-pattern class="absolute inset-0 size-full stroke-gray-900/20 dark:stroke-neutral-100/20" />
-            </div>
-            <div class="relative aspect-video overflow-hidden rounded-xl border border-neutral-200 dark:border-neutral-700">
-                <x-placeholder-pattern class="absolute inset-0 size-full stroke-gray-900/20 dark:stroke-neutral-100/20" />
-            </div>
-            <div class="relative aspect-video overflow-hidden rounded-xl border border-neutral-200 dark:border-neutral-700">
-                <x-placeholder-pattern class="absolute inset-0 size-full stroke-gray-900/20 dark:stroke-neutral-100/20" />
-            </div>
+<x-layouts::app title="Dasbor">
+    <div class="flex w-full flex-col gap-6">
+        <div>
+            <flux:heading size="xl" level="1">Assalamu'alaikum, {{ auth()->user()->name }}</flux:heading>
+            <flux:text class="mt-1">Ringkasan semua program donasi {{ config('pesantren.nama_pendek') }}.</flux:text>
         </div>
-        <div class="relative h-full flex-1 overflow-hidden rounded-xl border border-neutral-200 dark:border-neutral-700">
-            <x-placeholder-pattern class="absolute inset-0 size-full stroke-gray-900/20 dark:stroke-neutral-100/20" />
+
+        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <flux:card class="space-y-1">
+                <flux:text>Program tampil</flux:text>
+                <flux:heading size="xl">{{ $jumlahAktif }}</flux:heading>
+            </flux:card>
+            <flux:card class="space-y-1">
+                <flux:text>Total dana masuk</flux:text>
+                <flux:heading size="xl">{{ \App\Models\ProgramDonasi::rupiah($totalMasuk) }}</flux:heading>
+            </flux:card>
+            <flux:card class="space-y-1">
+                <flux:text>Total digunakan</flux:text>
+                <flux:heading size="xl">{{ \App\Models\ProgramDonasi::rupiah($totalKeluar) }}</flux:heading>
+            </flux:card>
+            <flux:card class="space-y-1">
+                <flux:text>Saldo</flux:text>
+                <flux:heading size="xl">{{ \App\Models\ProgramDonasi::rupiah($totalMasuk - $totalKeluar) }}</flux:heading>
+            </flux:card>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+            <flux:button variant="primary" icon="heart" :href="route('pengurus.program')" wire:navigate>Kelola program donasi</flux:button>
+            <flux:button icon="plus" :href="route('pengurus.program.buat')" wire:navigate>Program baru</flux:button>
         </div>
     </div>
 </x-layouts::app>

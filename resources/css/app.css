@@ -34,8 +34,8 @@
     --color-krem-garis: #f1dfb8;
     --color-krem-batang: #f3e7cc;
 
-    --color-accent: var(--color-neutral-800);
-    --color-accent-content: var(--color-neutral-800);
+    --color-accent: var(--color-hijau);
+    --color-accent-content: var(--color-hijau);
     --color-accent-foreground: var(--color-white);
 }
 
