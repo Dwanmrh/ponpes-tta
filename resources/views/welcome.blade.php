@@ -26,7 +26,7 @@
         <div class="mx-auto grid max-w-6xl grid-cols-2 gap-4 px-6 py-10 lg:grid-cols-4">
             @foreach (config('pesantren.angka') as $angka)
                 <div class="rounded-xl border border-hijau-garis bg-white p-5" data-muncul>
-                    <p class="text-3xl font-extrabold text-hijau"><x-situs.isian :nilai="$angka['nilai']" :petunjuk="$angka['petunjuk']" /></p>
+                    <p class="text-3xl font-extrabold text-hijau"><x-situs.isian :nilai="$angka['nilai']" :petunjuk="$angka['petunjuk'] ?? 'angka'" /></p>
                     <p class="mt-1 text-[15px] text-gray-700">{{ $angka['label'] }}</p>
                 </div>
             @endforeach
@@ -42,8 +42,8 @@
         <div class="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             @foreach (config('pesantren.program') as $program)
                 <article class="rounded-2xl border border-gray-200 p-6 transition hover:-translate-y-1 hover:shadow-md" data-muncul>
-                    <h3 class="text-xl font-bold text-hijau"><x-situs.isian :nilai="$program['judul']" :petunjuk="$program['petunjuk']" /></h3>
-                    <p class="mt-2 text-gray-700"><x-situs.isian :nilai="$program['isi']" :petunjuk="'penjelasan: '.$program['petunjuk']" /></p>
+                    <h3 class="text-xl font-bold text-hijau"><x-situs.isian :nilai="$program['judul']" :petunjuk="$program['petunjuk'] ?? 'judul program'" /></h3>
+                    <p class="mt-2 text-gray-700"><x-situs.isian :nilai="$program['isi']" :petunjuk="'penjelasan: '.($program['petunjuk'] ?? 'program')" /></p>
                 </article>
             @endforeach
         </div>
@@ -56,8 +56,8 @@
             <div class="mt-8 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
                 @foreach (config('pesantren.fasilitas') as $fasilitas)
                     <figure class="overflow-hidden rounded-2xl border border-hijau-garis bg-white" data-muncul>
-                        <x-situs.foto :src="$fasilitas['foto']" :alt="$fasilitas['nama'] ?? 'Fasilitas pesantren'" :petunjuk="'foto '.$fasilitas['petunjuk']" class="aspect-4/3 w-full border-0" />
-                        <figcaption class="px-4 py-3 text-sm font-bold text-gray-900 sm:px-5 sm:py-4 sm:text-base"><x-situs.isian :nilai="$fasilitas['nama']" :petunjuk="$fasilitas['petunjuk']" /></figcaption>
+                        <x-situs.foto :src="$fasilitas['foto']" :alt="$fasilitas['nama'] ?? 'Fasilitas pesantren'" :petunjuk="'foto '.($fasilitas['petunjuk'] ?? 'fasilitas')" class="aspect-4/3 w-full border-0" />
+                        <figcaption class="px-4 py-3 text-sm font-bold text-gray-900 sm:px-5 sm:py-4 sm:text-base"><x-situs.isian :nilai="$fasilitas['nama']" :petunjuk="$fasilitas['petunjuk'] ?? 'nama fasilitas'" /></figcaption>
                     </figure>
                 @endforeach
             </div>
@@ -72,7 +72,7 @@
                 @foreach (config('pesantren.jadwal') as $jadwal)
                     <li class="flex gap-4 rounded-xl border border-gray-200 px-4 py-3.5">
                         <span class="min-w-24 font-bold text-hijau"><x-situs.isian :nilai="$jadwal['jam']" petunjuk="jam" /></span>
-                        <span><x-situs.isian :nilai="$jadwal['kegiatan']" :petunjuk="$jadwal['petunjuk']" /></span>
+                        <span><x-situs.isian :nilai="$jadwal['kegiatan']" :petunjuk="$jadwal['petunjuk'] ?? 'kegiatan'" /></span>
                     </li>
                 @endforeach
             </ol>

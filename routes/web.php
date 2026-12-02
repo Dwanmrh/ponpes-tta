@@ -12,6 +12,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', DasborController::class)->name('dashboard');
 
     Route::prefix('pengurus')->name('pengurus.')->group(function () {
+        Route::livewire('profil', 'pages::pengurus.profil')->name('profil');
         Route::livewire('program', 'pages::pengurus.program')->name('program');
         Route::livewire('program/buat', 'pages::pengurus.program-form')->name('program.buat');
         Route::livewire('program/{program}', 'pages::pengurus.program-kelola')->name('program.kelola');

@@ -15,6 +15,9 @@
                     <flux:sidebar.item icon="home" :href="route('dashboard')" :current="request()->routeIs('dashboard')" wire:navigate>
                         Dasbor
                     </flux:sidebar.item>
+                    <flux:sidebar.item icon="building-library" :href="route('pengurus.profil')" :current="request()->routeIs('pengurus.profil')" wire:navigate>
+                        Profil pesantren
+                    </flux:sidebar.item>
                     <flux:sidebar.item icon="heart" :href="route('pengurus.program')" :current="request()->routeIs('pengurus.program*')" wire:navigate>
                         Program donasi
                     </flux:sidebar.item>
