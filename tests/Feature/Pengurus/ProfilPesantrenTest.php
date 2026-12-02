@@ -160,3 +160,41 @@ test('tautan saluran whatsapp dari pengalih instagram dirapikan otomatis', funct
 
     $this->get(route('home'))->assertSee('https://whatsapp.com/channel/ABC123', false);
 });
+
+test('foto galeri tampil di website dan baris tanpa foto tidak disimpan', function () {
+    $this->actingAs(User::factory()->create());
+
+    $this->get(route('home'))->assertDontSee('id="galeri"', false);
+
+    Livewire::test('pages::pengurus.profil')
+        ->call('tambah', 'galeri')
+        ->call('tambah', 'galeri')
+        ->set('unggahGaleri.0', UploadedFile::fake()->image('wisuda.jpg'))
+        ->set('galeri.0.keterangan', 'Wisuda tahfidz 30 juz')
+        ->set('galeri.1.keterangan', 'Tanpa foto')
+        ->call('simpan')
+        ->assertHasNoErrors();
+
+    $galeri = ProfilPesantren::query()->sole()->isi['galeri'];
+    expect($galeri)->toHaveCount(1);
+
+    $this->get(route('home'))
+        ->assertSee('id="galeri"', false)
+        ->assertSee('href="#galeri"', false)
+        ->assertSee($galeri[0]['foto'])
+        ->assertSee('Wisuda tahfidz 30 juz')
+        ->assertDontSee('Tanpa foto');
+});
+
+test('logo dipakai sebagai ikon dan gambar pratinjau saat dibagikan', function () {
+    config(['pesantren.logo' => 'storage/profil/logo.jpg', 'pesantren.hero.foto' => null]);
+
+    $this->get(route('home'))
+        ->assertSee('<link rel="icon" href="'.asset('storage/profil/logo.jpg').'">', false)
+        ->assertSee('<meta property="og:image" content="'.asset('storage/profil/logo.jpg').'">', false);
+
+    $program = ProgramDonasi::factory()->create(['gambar' => 'donasi/karpet.jpg']);
+
+    $this->get(route('donasi.show', $program))
+        ->assertSee('<meta property="og:image" content="'.asset('storage/donasi/karpet.jpg').'">', false);
+});

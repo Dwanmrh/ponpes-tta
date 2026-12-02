@@ -1,4 +1,9 @@
-@props(['title' => null, 'deskripsi' => null, 'beranda' => true])
+@props(['title' => null, 'deskripsi' => null, 'beranda' => true, 'gambar' => null])
+
+@php
+    $logo = config('pesantren.logo');
+    $gambarBagikan = $gambar ?? config('pesantren.hero.foto') ?? $logo;
+@endphp
 
 <!DOCTYPE html>
 <html lang="id" class="scroll-smooth scroll-pt-20">
@@ -15,10 +20,21 @@
         <meta property="og:description" content="{{ $deskripsi ?? config('pesantren.hero.deskripsi') }}">
         <meta property="og:type" content="website">
         <meta property="og:url" content="{{ url()->current() }}">
+        <meta property="og:site_name" content="{{ config('pesantren.nama') }}">
+        <meta property="og:locale" content="id_ID">
+        @if (filled($gambarBagikan))
+            <meta property="og:image" content="{{ asset($gambarBagikan) }}">
+            <meta name="twitter:card" content="summary_large_image">
+        @endif
 
-        <link rel="icon" href="/favicon.ico" sizes="any">
-        <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-        <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+        @if (filled($logo))
+            <link rel="icon" href="{{ asset($logo) }}">
+            <link rel="apple-touch-icon" href="{{ asset($logo) }}">
+        @else
+            <link rel="icon" href="/favicon.ico" sizes="any">
+            <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+            <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+        @endif
 
         <script>document.documentElement.classList.add('js')</script>
         @fonts

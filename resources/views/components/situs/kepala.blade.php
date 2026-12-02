@@ -22,7 +22,10 @@
 
             <nav id="menu-utama" aria-label="Menu utama" class="absolute inset-x-0 top-full hidden border-b border-gray-200 bg-white px-4 pb-4 shadow-sm data-buka:block lg:static lg:block lg:border-0 lg:p-0 lg:shadow-none">
                 <ul class="flex flex-col gap-1 text-[15px] font-semibold lg:flex-row">
-                    @foreach (['profil' => 'Profil', 'program' => 'Program', 'fasilitas' => 'Fasilitas', 'kegiatan' => 'Kegiatan', 'donasi' => 'Donasi', 'kontak' => 'Kontak'] as $id => $label)
+                    @php
+                        $adaGaleri = collect(config('pesantren.galeri', []))->contains(fn ($foto) => filled($foto['foto'] ?? null));
+                    @endphp
+                    @foreach (array_filter(['profil' => 'Profil', 'program' => 'Program', 'fasilitas' => 'Fasilitas', 'kegiatan' => 'Kegiatan', 'galeri' => $adaGaleri ? 'Galeri' : null, 'donasi' => 'Donasi', 'kontak' => 'Kontak']) as $id => $label)
                         <li>
                             <a href="#{{ $id }}" class="block rounded-lg px-3 py-3 text-hijau transition hover:bg-hijau-lembut aria-current:bg-hijau-lembut lg:py-2" data-menu="{{ $id }}">{{ $label }}</a>
                         </li>

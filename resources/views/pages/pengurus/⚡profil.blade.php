@@ -14,7 +14,7 @@ new #[Title('Profil pesantren')] class extends Component {
     use WithFileUploads;
 
     /** Batas jumlah baris untuk setiap daftar. */
-    public const BATAS = ['program' => 6, 'fasilitas' => 8, 'jadwal' => 12, 'rekening' => 3];
+    public const BATAS = ['program' => 6, 'fasilitas' => 8, 'jadwal' => 12, 'galeri' => 12, 'rekening' => 3];
 
     public string $sambutan = '';
 
@@ -60,6 +60,12 @@ new #[Title('Profil pesantren')] class extends Component {
     /** @var array<int, mixed> */
     public array $unggahFasilitas = [];
 
+    /** @var list<array{foto: ?string, keterangan: ?string}> */
+    public array $galeri = [];
+
+    /** @var array<int, mixed> */
+    public array $unggahGaleri = [];
+
     public function mount(): void
     {
         $profil = config('pesantren');
@@ -72,6 +78,7 @@ new #[Title('Profil pesantren')] class extends Component {
         $this->program = array_values($profil['program'] ?? []);
         $this->fasilitas = array_values($profil['fasilitas'] ?? []);
         $this->jadwal = array_values($profil['jadwal'] ?? []);
+        $this->galeri = array_values($profil['galeri'] ?? []);
         $this->pengasuh = array_merge(['nama' => null, 'jabatan' => null, 'profil' => null, 'foto' => null], $profil['pengasuh'] ?? []);
         $this->kontak = array_merge(['alamat' => null, 'kode_pos' => null, 'jam_layanan' => null, 'whatsapp' => null, 'email' => null, 'peta_embed' => null, 'peta_tautan' => null], $profil['kontak'] ?? []);
         $this->mediaSosial = array_merge(['instagram' => null, 'facebook' => null, 'youtube' => null, 'whatsapp_saluran' => null], $profil['media_sosial'] ?? []);
@@ -84,6 +91,7 @@ new #[Title('Profil pesantren')] class extends Component {
             'program' => ['judul' => null, 'isi' => null],
             'fasilitas' => ['nama' => null, 'foto' => null],
             'jadwal' => ['jam' => null, 'kegiatan' => null],
+            'galeri' => ['foto' => null, 'keterangan' => null],
             'rekening' => ['bank' => null, 'nomor' => null, 'atas_nama' => null],
         ];
 
@@ -104,6 +112,11 @@ new #[Title('Profil pesantren')] class extends Component {
         if ($daftar === 'fasilitas') {
             unset($this->unggahFasilitas[$indeks]);
             $this->unggahFasilitas = array_values($this->unggahFasilitas);
+        }
+
+        if ($daftar === 'galeri') {
+            unset($this->unggahGaleri[$indeks]);
+            $this->unggahGaleri = array_values($this->unggahGaleri);
         }
     }
 
@@ -157,6 +170,8 @@ new #[Title('Profil pesantren')] class extends Component {
             'unggahPengasuh' => $foto,
             'unggahQris' => $foto,
             'unggahFasilitas.*' => $foto,
+            'galeri.*.keterangan' => ['nullable', 'string', 'max:120'],
+            'unggahGaleri.*' => $foto,
         ];
     }
 
@@ -196,6 +211,8 @@ new #[Title('Profil pesantren')] class extends Component {
             'unggahPengasuh' => 'foto pengasuh',
             'unggahQris' => 'gambar QRIS',
             'unggahFasilitas.*' => 'foto fasilitas',
+            'galeri.*.keterangan' => 'keterangan foto',
+            'unggahGaleri.*' => 'foto galeri',
         ];
     }
 
@@ -258,6 +275,15 @@ new #[Title('Profil pesantren')] class extends Component {
             $fasilitas[] = $kosongJadiNull($baris);
         }
 
+        $galeri = [];
+        foreach ($this->galeri as $i => $baris) {
+            $baris['foto'] = $this->simpanFoto($this->unggahGaleri[$i] ?? null, $baris['foto'] ?? null);
+
+            if ($baris['foto']) {
+                $galeri[] = $kosongJadiNull($baris);
+            }
+        }
+
         $pengasuh = $kosongJadiNull($this->pengasuh);
         $pengasuh['foto'] = $this->simpanFoto($this->unggahPengasuh, $this->pengasuh['foto']);
 
@@ -269,6 +295,7 @@ new #[Title('Profil pesantren')] class extends Component {
             'program' => array_map($kosongJadiNull, $this->program),
             'fasilitas' => $fasilitas,
             'jadwal' => array_map($kosongJadiNull, $this->jadwal),
+            'galeri' => $galeri,
             'pengasuh' => $pengasuh,
             'kontak' => $kosongJadiNull($this->kontak),
             'media_sosial' => array_map(fn ($tautan) => trim((string) $tautan), $this->mediaSosial),
@@ -388,6 +415,32 @@ new #[Title('Profil pesantren')] class extends Component {
         @endforeach
         @if (count($jadwal) < self::BATAS['jadwal'])
             <div><flux:button size="sm" icon="plus" wire:click="tambah('jadwal')">Tambah kegiatan</flux:button></div>
+        @endif
+    </section>
+
+    {{-- Galeri --}}
+    <section class="flex flex-col gap-5">
+        <div>
+            <flux:heading size="lg">Galeri kegiatan</flux:heading>
+            <flux:text class="mt-1">Foto kegiatan santri, maksimal 12. Baris tanpa foto tidak disimpan. Hindari foto yang menampilkan data pribadi santri.</flux:text>
+        </div>
+        <div class="grid gap-4 sm:grid-cols-2">
+            @foreach ($galeri as $i => $baris)
+                <div wire:key="galeri-{{ $i }}" class="flex flex-col gap-3 rounded-xl border border-zinc-200 p-4 dark:border-zinc-700">
+                    @if ($url = $pratinjau($unggahGaleri[$i] ?? null, $baris['foto'] ?? null))
+                        <img src="{{ $url }}" alt="" class="aspect-4/3 w-full rounded-lg object-cover">
+                    @endif
+                    <flux:input type="file" wire:model="unggahGaleri.{{ $i }}" accept="image/jpeg,image/png,image/webp" />
+                    <flux:error name="unggahGaleri.{{ $i }}" />
+                    <div class="flex items-end gap-2">
+                        <div class="min-w-0 flex-1"><flux:input wire:model="galeri.{{ $i }}.keterangan" label="Keterangan (opsional)" placeholder="Contoh: Wisuda tahfidz 30 juz angkatan 3" /></div>
+                        <flux:button variant="ghost" icon="trash" wire:click="hapus('galeri', {{ $i }})" aria-label="Hapus foto galeri" />
+                    </div>
+                </div>
+            @endforeach
+        </div>
+        @if (count($galeri) < self::BATAS['galeri'])
+            <div><flux:button size="sm" icon="plus" wire:click="tambah('galeri')">Tambah foto</flux:button></div>
         @endif
     </section>
 

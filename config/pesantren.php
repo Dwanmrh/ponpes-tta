@@ -63,6 +63,12 @@ return [
         ['jam' => null, 'kegiatan' => null, 'petunjuk' => 'kegiatan lain'],
     ],
 
+    /*
+    | Foto kegiatan untuk bagian galeri. Diunggah pengurus lewat panel.
+    | Contoh satu baris: ['foto' => 'storage/profil/xxx.webp', 'keterangan' => 'Wisuda tahfidz 30 juz'],
+    */
+    'galeri' => [],
+
     'pengasuh' => [
         'nama' => null,
         'jabatan' => 'Pengasuh / Pimpinan Pondok',

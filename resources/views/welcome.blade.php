@@ -91,6 +91,67 @@
         </div>
     </section>
 
+    {{-- Galeri --}}
+    @php
+        $galeri = array_values(array_filter(config('pesantren.galeri', []), fn ($foto) => filled($foto['foto'] ?? null)));
+    @endphp
+    @if ($galeri)
+        <section id="galeri" class="bg-hijau-lembut">
+            <div class="mx-auto max-w-6xl px-6 py-16 md:py-20">
+                <div data-muncul>
+                    <h2 class="text-3xl font-extrabold text-gray-900">Galeri kegiatan</h2>
+                    <p class="mt-2 max-w-2xl text-lg text-gray-600">Sekilas suasana belajar dan kegiatan santri. Ketuk foto untuk memperbesar.</p>
+                </div>
+                <ul class="mt-8 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4" data-galeri>
+                    @foreach ($galeri as $i => $foto)
+                        <li data-muncul>
+                            <button type="button" class="group block w-full overflow-hidden rounded-xl bg-hijau-pudar text-left focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-hijau" data-buka-foto="{{ $i }}" data-src="{{ asset($foto['foto']) }}" data-keterangan="{{ $foto['keterangan'] ?? '' }}">
+                                <img src="{{ asset($foto['foto']) }}" alt="{{ $foto['keterangan'] ?? 'Kegiatan santri '.config('pesantren.nama_pendek') }}" loading="lazy" class="aspect-square w-full object-cover transition duration-300 group-hover:scale-105">
+                            </button>
+                            @if (filled($foto['keterangan'] ?? null))
+                                <p class="mt-2 text-sm text-gray-700">{{ $foto['keterangan'] }}</p>
+                            @endif
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
+        </section>
+
+        <dialog class="fixed inset-0 m-0 h-dvh max-h-none w-dvw max-w-none bg-zinc-950 p-0 text-white backdrop:bg-zinc-950" aria-label="Foto galeri" data-kotak-foto>
+            <div class="grid h-full grid-rows-[auto_1fr_auto]">
+                {{-- Baris atas: penghitung dan tombol tutup selalu di pojok yang sama --}}
+                <div class="flex items-center justify-between px-4 py-3 sm:px-6">
+                    <p class="text-sm font-semibold text-white/80 tabular-nums" data-penghitung-foto></p>
+                    <button type="button" class="inline-flex size-11 items-center justify-center rounded-full bg-white/10 transition select-none hover:bg-white/20" aria-label="Tutup" data-foto-tutup>
+                        <svg aria-hidden="true" viewBox="0 0 24 24" class="size-6 fill-none stroke-current stroke-2"><path d="M6 6l12 12M18 6 6 18" stroke-linecap="round"/></svg>
+                    </button>
+                </div>
+
+                {{-- Area foto berukuran tetap; tombol geser menempel di sisi kiri dan kanan layar --}}
+                <div class="relative min-h-0 px-4 sm:px-20" data-latar-foto>
+                    <img src="" alt="" class="absolute inset-0 m-auto max-h-full max-w-[calc(100%-2rem)] rounded-lg object-contain select-none sm:max-w-[calc(100%-10rem)]" draggable="false" data-foto-besar>
+                    <button type="button" class="absolute top-1/2 left-3 hidden size-12 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 transition select-none hover:bg-white/20 sm:inline-flex" aria-label="Foto sebelumnya" data-foto-geser="-1">
+                        <svg aria-hidden="true" viewBox="0 0 24 24" class="size-6 fill-none stroke-current stroke-2"><path d="m15 6-6 6 6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </button>
+                    <button type="button" class="absolute top-1/2 right-3 hidden size-12 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 transition select-none hover:bg-white/20 sm:inline-flex" aria-label="Foto berikutnya" data-foto-geser="1">
+                        <svg aria-hidden="true" viewBox="0 0 24 24" class="size-6 fill-none stroke-current stroke-2"><path d="m9 6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </button>
+                </div>
+
+                {{-- Baris bawah: keterangan; di ponsel tombol geser ada di kiri dan kanannya --}}
+                <div class="flex items-center gap-3 px-4 py-4 sm:px-6">
+                    <button type="button" class="inline-flex size-12 shrink-0 items-center justify-center rounded-full bg-white/10 select-none sm:hidden" aria-label="Foto sebelumnya" data-foto-geser="-1">
+                        <svg aria-hidden="true" viewBox="0 0 24 24" class="size-6 fill-none stroke-current stroke-2"><path d="m15 6-6 6 6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </button>
+                    <p class="min-h-6 flex-1 text-center text-sm sm:text-base" data-keterangan-besar></p>
+                    <button type="button" class="inline-flex size-12 shrink-0 items-center justify-center rounded-full bg-white/10 select-none sm:hidden" aria-label="Foto berikutnya" data-foto-geser="1">
+                        <svg aria-hidden="true" viewBox="0 0 24 24" class="size-6 fill-none stroke-current stroke-2"><path d="m9 6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </button>
+                </div>
+            </div>
+        </dialog>
+    @endif
+
     {{-- Donasi --}}
     <section id="donasi" class="bg-krem">
         <div class="mx-auto max-w-6xl px-6 py-16 md:py-20">

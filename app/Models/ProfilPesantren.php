@@ -29,7 +29,7 @@ class ProfilPesantren extends Model
     public const BAGIAN_GABUNG = ['hero', 'pengasuh', 'kontak', 'media_sosial'];
 
     /** Bagian berupa daftar yang diganti utuh. */
-    public const BAGIAN_DAFTAR = ['angka', 'program', 'fasilitas', 'jadwal', 'rekening'];
+    public const BAGIAN_DAFTAR = ['angka', 'program', 'fasilitas', 'jadwal', 'galeri', 'rekening'];
 
     /** Bagian berupa satu nilai. */
     public const BAGIAN_TUNGGAL = ['logo', 'qris'];

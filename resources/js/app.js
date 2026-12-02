@@ -122,3 +122,77 @@ document.querySelectorAll('[data-bagikan]').forEach((tombol) => {
         }
     });
 });
+
+const kotakFoto = document.querySelector('[data-kotak-foto]');
+
+if (kotakFoto) {
+    const daftarFoto = [...document.querySelectorAll('[data-buka-foto]')];
+    const fotoBesar = kotakFoto.querySelector('[data-foto-besar]');
+    const keteranganBesar = kotakFoto.querySelector('[data-keterangan-besar]');
+    const penghitung = kotakFoto.querySelector('[data-penghitung-foto]');
+    const tombolGeser = kotakFoto.querySelectorAll('[data-foto-geser]');
+    let aktif = 0;
+    let awalSentuh = null;
+
+    const tampilkan = (indeks) => {
+        aktif = (indeks + daftarFoto.length) % daftarFoto.length;
+        const tombol = daftarFoto[aktif];
+        fotoBesar.src = tombol.dataset.src;
+        fotoBesar.alt = tombol.querySelector('img')?.alt ?? '';
+        keteranganBesar.textContent = tombol.dataset.keterangan;
+        penghitung.textContent = `${aktif + 1} / ${daftarFoto.length}`;
+    };
+
+    daftarFoto.forEach((tombol, indeks) => {
+        tombol.addEventListener('click', () => {
+            tampilkan(indeks);
+            kotakFoto.showModal();
+            document.documentElement.classList.add('overflow-hidden');
+        });
+    });
+
+    tombolGeser.forEach((tombol) => {
+        tombol.addEventListener('click', () => tampilkan(aktif + Number(tombol.dataset.fotoGeser)));
+    });
+
+    kotakFoto.querySelector('[data-foto-tutup]').addEventListener('click', () => kotakFoto.close());
+    kotakFoto.addEventListener('close', () => document.documentElement.classList.remove('overflow-hidden'));
+
+    // Ketuk area kosong di sekitar foto untuk menutup.
+    kotakFoto.querySelector('[data-latar-foto]').addEventListener('click', (event) => {
+        if (event.target === event.currentTarget) {
+            kotakFoto.close();
+        }
+    });
+
+    kotakFoto.addEventListener('keydown', (event) => {
+        if (event.key === 'ArrowRight') {
+            tampilkan(aktif + 1);
+        } else if (event.key === 'ArrowLeft') {
+            tampilkan(aktif - 1);
+        }
+    });
+
+    // Geser foto dengan jari di ponsel.
+    fotoBesar.addEventListener('touchstart', (event) => {
+        awalSentuh = event.touches[0].clientX;
+    }, { passive: true });
+
+    fotoBesar.addEventListener('touchend', (event) => {
+        if (awalSentuh === null) {
+            return;
+        }
+
+        const jarak = event.changedTouches[0].clientX - awalSentuh;
+        awalSentuh = null;
+
+        if (Math.abs(jarak) > 50) {
+            tampilkan(aktif + (jarak < 0 ? 1 : -1));
+        }
+    });
+
+    if (daftarFoto.length < 2) {
+        tombolGeser.forEach((tombol) => tombol.classList.add('invisible'));
+        penghitung.classList.add('invisible');
+    }
+}

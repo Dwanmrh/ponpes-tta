@@ -1,4 +1,4 @@
-<x-layouts::situs :title="$program->judul" :deskripsi="$program->ringkasan" :beranda="false">
+<x-layouts::situs :title="$program->judul" :deskripsi="$program->ringkasan" :beranda="false" :gambar="$program->gambar ? 'storage/'.$program->gambar : null">
     <div class="mx-auto grid max-w-6xl items-start gap-10 px-6 pt-10 pb-16 md:pt-12 md:pb-20 lg:grid-cols-[1.5fr_1fr]">
         <div class="flex flex-col gap-10">
             <div data-muncul>
