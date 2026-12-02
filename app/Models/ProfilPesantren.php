@@ -26,7 +26,7 @@ class ProfilPesantren extends Model
     public const KUNCI_CACHE = 'profil-pesantren';
 
     /** Bagian berupa kumpulan isian yang digabung per kunci dengan bawaan. */
-    public const BAGIAN_GABUNG = ['hero', 'pengasuh', 'kontak'];
+    public const BAGIAN_GABUNG = ['hero', 'pengasuh', 'kontak', 'media_sosial'];
 
     /** Bagian berupa daftar yang diganti utuh. */
     public const BAGIAN_DAFTAR = ['angka', 'program', 'fasilitas', 'jadwal', 'rekening'];

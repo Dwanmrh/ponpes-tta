@@ -59,3 +59,15 @@ test('beranda hanya menampilkan program donasi yang aktif beserta dana terkumpul
 test('beranda tetap tampil saat belum ada program donasi', function () {
     $this->get(route('home'))->assertOk()->assertSee('Belum ada program donasi');
 });
+
+test('peta dibuat otomatis dari alamat bila sematan peta belum diisi', function () {
+    config(['pesantren.kontak.peta_embed' => null, 'pesantren.kontak.alamat' => 'Jl. Contoh No. 1']);
+    $this->get(route('home'))->assertSee('https://maps.google.com/maps?output=embed', false);
+
+    config(['pesantren.kontak.alamat' => null]);
+    $this->get(route('home'))->assertDontSee('<iframe', false)->assertSee('[peta lokasi Google Maps]');
+});
+
+test('saluran whatsapp tampil bersama media sosial lain', function () {
+    $this->get(route('home'))->assertSee('https://whatsapp.com/channel/', false)->assertSee('Saluran WhatsApp');
+});

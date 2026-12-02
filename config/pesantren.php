@@ -70,12 +70,26 @@ return [
         'foto' => null,
     ],
 
+    /*
+    | Sumber: bio Instagram @tahfidztaqribulaqsho, profil Facebook, dan
+    | dkm.or.id (diperiksa Desember 2026). Kode pos 43142 untuk Kelurahan
+    | Cikondang, Kecamatan Citamiang.
+    */
     'kontak' => [
-        'alamat' => null,
+        'alamat' => 'Jl. Pelabuhan II No. 329, RT 01/02, Kel. Cikondang, Kec. Citamiang',
+        'kode_pos' => '43142',
         'jam_layanan' => null,
-        'whatsapp' => env('PESANTREN_WHATSAPP'), // format 62812xxxx, tanpa + atau spasi
+        'whatsapp' => env('PESANTREN_WHATSAPP') ?: '6285720628280', // format 62812xxxx, tanpa + atau spasi
+        'email' => null,
         'peta_embed' => env('PESANTREN_PETA_EMBED'), // URL "Sematkan peta" dari Google Maps
-        'peta_tautan' => env('PESANTREN_PETA_TAUTAN'), // URL "Bagikan" dari Google Maps
+        'peta_tautan' => env('PESANTREN_PETA_TAUTAN') ?: 'https://maps.app.goo.gl/jxXRwXmr6DbBdoKV6', // URL "Bagikan" dari Google Maps
+    ],
+
+    'media_sosial' => [
+        'instagram' => 'https://www.instagram.com/tahfidztaqribulaqsho/',
+        'facebook' => 'https://www.facebook.com/tahfidztaqribulaqsho/',
+        'youtube' => 'https://www.youtube.com/@ponpestaqribulaqsho',
+        'whatsapp_saluran' => 'https://whatsapp.com/channel/0029VarwuZvF1YlJ9j1zBm3H',
     ],
 
     /*

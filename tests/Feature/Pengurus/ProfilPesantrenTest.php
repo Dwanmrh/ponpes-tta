@@ -122,3 +122,41 @@ test('daftar tidak bisa ditambah melebihi batas', function () {
 
     expect($komponen->get('rekening'))->toHaveCount(3);
 });
+
+test('media sosial tampil di website dan bisa disembunyikan', function () {
+    $this->actingAs(User::factory()->create());
+
+    $this->get(route('home'))->assertSee('https://www.instagram.com/tahfidztaqribulaqsho/', false);
+
+    Livewire::test('pages::pengurus.profil')
+        ->set('mediaSosial.instagram', '')
+        ->set('mediaSosial.youtube', 'https://www.youtube.com/@contoh')
+        ->call('simpan')
+        ->assertHasNoErrors();
+
+    $this->get(route('home'))
+        ->assertDontSee('instagram.com', false)
+        ->assertSee('https://www.youtube.com/@contoh', false)
+        ->assertSee('https://www.facebook.com/tahfidztaqribulaqsho/', false);
+});
+
+test('tautan media sosial harus dari situs resminya', function () {
+    $this->actingAs(User::factory()->create());
+
+    Livewire::test('pages::pengurus.profil')
+        ->set('mediaSosial.instagram', 'https://situs-palsu.test/instagram')
+        ->set('kontak.email', 'bukan-email')
+        ->call('simpan')
+        ->assertHasErrors(['mediaSosial.instagram', 'kontak.email']);
+});
+
+test('tautan saluran whatsapp dari pengalih instagram dirapikan otomatis', function () {
+    $this->actingAs(User::factory()->create());
+
+    Livewire::test('pages::pengurus.profil')
+        ->set('mediaSosial.whatsapp_saluran', 'https://l.instagram.com/?u=https%3A%2F%2Fwhatsapp.com%2Fchannel%2FABC123&e=xyz')
+        ->call('simpan')
+        ->assertHasNoErrors();
+
+    $this->get(route('home'))->assertSee('https://whatsapp.com/channel/ABC123', false);
+});

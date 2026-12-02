@@ -39,8 +39,11 @@ new #[Title('Profil pesantren')] class extends Component {
     /** @var array{nama: ?string, jabatan: ?string, profil: ?string, foto: ?string} */
     public array $pengasuh = [];
 
-    /** @var array{alamat: ?string, jam_layanan: ?string, whatsapp: ?string, peta_embed: ?string, peta_tautan: ?string} */
+    /** @var array{alamat: ?string, kode_pos: ?string, jam_layanan: ?string, whatsapp: ?string, email: ?string, peta_embed: ?string, peta_tautan: ?string} */
     public array $kontak = [];
+
+    /** @var array{instagram: ?string, facebook: ?string, youtube: ?string, whatsapp_saluran: ?string} */
+    public array $mediaSosial = [];
 
     /** @var list<array{bank: ?string, nomor: ?string, atas_nama: ?string}> */
     public array $rekening = [];
@@ -70,7 +73,8 @@ new #[Title('Profil pesantren')] class extends Component {
         $this->fasilitas = array_values($profil['fasilitas'] ?? []);
         $this->jadwal = array_values($profil['jadwal'] ?? []);
         $this->pengasuh = array_merge(['nama' => null, 'jabatan' => null, 'profil' => null, 'foto' => null], $profil['pengasuh'] ?? []);
-        $this->kontak = array_merge(['alamat' => null, 'jam_layanan' => null, 'whatsapp' => null, 'peta_embed' => null, 'peta_tautan' => null], $profil['kontak'] ?? []);
+        $this->kontak = array_merge(['alamat' => null, 'kode_pos' => null, 'jam_layanan' => null, 'whatsapp' => null, 'email' => null, 'peta_embed' => null, 'peta_tautan' => null], $profil['kontak'] ?? []);
+        $this->mediaSosial = array_merge(['instagram' => null, 'facebook' => null, 'youtube' => null, 'whatsapp_saluran' => null], $profil['media_sosial'] ?? []);
         $this->rekening = array_values($profil['rekening'] ?? []);
     }
 
@@ -135,7 +139,13 @@ new #[Title('Profil pesantren')] class extends Component {
             'pengasuh.jabatan' => ['required', 'string', 'max:60'],
             'pengasuh.profil' => ['nullable', 'string', 'max:600'],
             'kontak.alamat' => ['nullable', 'string', 'max:250'],
+            'kontak.kode_pos' => ['nullable', 'digits:5'],
             'kontak.jam_layanan' => ['nullable', 'string', 'max:120'],
+            'kontak.email' => ['nullable', 'email', 'max:120'],
+            'mediaSosial.instagram' => ['nullable', 'url:https', 'starts_with:https://www.instagram.com/,https://instagram.com/'],
+            'mediaSosial.facebook' => ['nullable', 'url:https', 'starts_with:https://www.facebook.com/,https://facebook.com/,https://web.facebook.com/'],
+            'mediaSosial.youtube' => ['nullable', 'url:https', 'starts_with:https://www.youtube.com/,https://youtube.com/'],
+            'mediaSosial.whatsapp_saluran' => ['nullable', 'url:https', 'starts_with:https://whatsapp.com/channel/,https://www.whatsapp.com/channel/'],
             'kontak.whatsapp' => ['nullable', 'regex:/^62\d{8,13}$/'],
             'kontak.peta_embed' => ['nullable', 'url:https', 'starts_with:https://www.google.com/maps/embed'],
             'kontak.peta_tautan' => ['nullable', 'url:https', 'starts_with:https://maps.app.goo.gl/,https://www.google.com/maps,https://goo.gl/maps'],
@@ -168,7 +178,13 @@ new #[Title('Profil pesantren')] class extends Component {
             'pengasuh.jabatan' => 'jabatan',
             'pengasuh.profil' => 'profil singkat',
             'kontak.alamat' => 'alamat',
+            'kontak.kode_pos' => 'kode pos',
             'kontak.jam_layanan' => 'jam layanan',
+            'kontak.email' => 'email',
+            'mediaSosial.instagram' => 'tautan Instagram',
+            'mediaSosial.facebook' => 'tautan Facebook',
+            'mediaSosial.youtube' => 'tautan YouTube',
+            'mediaSosial.whatsapp_saluran' => 'tautan saluran WhatsApp',
             'kontak.whatsapp' => 'nomor WhatsApp',
             'kontak.peta_embed' => 'tautan sematan peta',
             'kontak.peta_tautan' => 'tautan Google Maps',
@@ -194,6 +210,7 @@ new #[Title('Profil pesantren')] class extends Component {
             'kontak.peta_embed.starts_with' => 'Tempel tautan dari menu "Sematkan peta" di Google Maps.',
             'kontak.peta_tautan.starts_with' => 'Tempel tautan dari tombol "Bagikan" di Google Maps.',
             'rekening.*.nomor.regex' => 'Nomor rekening hanya boleh berisi angka, spasi, atau tanda hubung.',
+            'mediaSosial.*.starts_with' => 'Tempel alamat lengkap profil dari situs resminya, diawali https://www.',
         ];
     }
 
@@ -202,6 +219,17 @@ new #[Title('Profil pesantren')] class extends Component {
      */
     protected function rapikan(): void
     {
+        foreach ($this->mediaSosial as $nama => $tautan) {
+            $tautan = trim((string) $tautan);
+
+            if (str_starts_with($tautan, 'https://l.instagram.com/')) {
+                parse_str((string) parse_url($tautan, PHP_URL_QUERY), $kueri);
+                $tautan = (string) ($kueri['u'] ?? $tautan);
+            }
+
+            $this->mediaSosial[$nama] = $tautan;
+        }
+
         $nomor = preg_replace('/\D/', '', (string) $this->kontak['whatsapp']);
         $this->kontak['whatsapp'] = $nomor === '' ? null : (str_starts_with($nomor, '0') ? '62'.substr($nomor, 1) : $nomor);
 
@@ -243,6 +271,7 @@ new #[Title('Profil pesantren')] class extends Component {
             'jadwal' => array_map($kosongJadiNull, $this->jadwal),
             'pengasuh' => $pengasuh,
             'kontak' => $kosongJadiNull($this->kontak),
+            'media_sosial' => array_map(fn ($tautan) => trim((string) $tautan), $this->mediaSosial),
             'rekening' => array_map($kosongJadiNull, $this->rekening),
         ]);
 
@@ -388,11 +417,25 @@ new #[Title('Profil pesantren')] class extends Component {
         <flux:heading size="lg">Lokasi dan kontak</flux:heading>
         <flux:textarea wire:model="kontak.alamat" label="Alamat lengkap" rows="2" description="Tanpa &quot;Kota Sukabumi&quot;, karena sudah ditambahkan otomatis." />
         <div class="grid gap-4 sm:grid-cols-2">
+            <flux:input wire:model="kontak.kode_pos" label="Kode pos" placeholder="43142" />
             <flux:input wire:model="kontak.jam_layanan" label="Jam layanan / kunjungan" placeholder="Senin–Sabtu, 08.00–16.00" />
             <flux:input wire:model="kontak.whatsapp" label="Nomor WhatsApp pengurus" placeholder="081234567890" description="Boleh diawali 08, nanti diubah otomatis ke 62." />
+            <flux:input wire:model="kontak.email" type="email" label="Email (opsional)" />
         </div>
-        <flux:textarea wire:model="kontak.peta_embed" label="Sematan peta (opsional)" rows="2" description="Di Google Maps: Bagikan → Sematkan peta → Salin HTML, lalu tempel di sini." />
+        <flux:textarea wire:model="kontak.peta_embed" label="Sematan peta (opsional)" rows="2" description="Kalau kosong, peta dibuat otomatis dari alamat. Untuk titik yang lebih tepat: di Google Maps pilih Bagikan → Sematkan peta → Salin HTML, lalu tempel di sini." />
         <flux:input wire:model="kontak.peta_tautan" label="Tautan Google Maps (opsional)" placeholder="https://maps.app.goo.gl/..." description="Di Google Maps: Bagikan → Salin link." />
+    </section>
+
+    {{-- Media sosial --}}
+    <section class="flex flex-col gap-5">
+        <div>
+            <flux:heading size="lg">Media sosial</flux:heading>
+            <flux:text class="mt-1">Tampil sebagai tombol di bagian kontak dan di bawah setiap halaman. Kosongkan yang tidak dipakai.</flux:text>
+        </div>
+        <flux:input wire:model="mediaSosial.instagram" label="Instagram" placeholder="https://www.instagram.com/..." />
+        <flux:input wire:model="mediaSosial.facebook" label="Facebook" placeholder="https://www.facebook.com/..." />
+        <flux:input wire:model="mediaSosial.youtube" label="YouTube" placeholder="https://www.youtube.com/@..." />
+        <flux:input wire:model="mediaSosial.whatsapp_saluran" label="Saluran WhatsApp" placeholder="https://whatsapp.com/channel/..." description="Tautan yang disalin dari Instagram (l.instagram.com/...) juga boleh, nanti dirapikan otomatis." />
     </section>
 
     {{-- Donasi --}}

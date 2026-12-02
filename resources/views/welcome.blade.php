@@ -132,12 +132,18 @@
             <dl class="mt-6 flex flex-col gap-4">
                 <div>
                     <dt class="font-bold text-hijau">Alamat</dt>
-                    <dd><x-situs.isian :nilai="config('pesantren.kontak.alamat')" petunjuk="alamat lengkap" />, {{ config('pesantren.kota') }}</dd>
+                    <dd><x-situs.isian :nilai="config('pesantren.kontak.alamat')" petunjuk="alamat lengkap" />{{ ', ' }}{{ config('pesantren.kota') }} {{ config('pesantren.kontak.kode_pos') }}</dd>
                 </div>
                 <div>
                     <dt class="font-bold text-hijau">Jam layanan / kunjungan</dt>
                     <dd><x-situs.isian :nilai="config('pesantren.kontak.jam_layanan')" petunjuk="hari dan jam" /></dd>
                 </div>
+                @if (filled(config('pesantren.kontak.email')))
+                    <div>
+                        <dt class="font-bold text-hijau">Email</dt>
+                        <dd><a href="mailto:{{ config('pesantren.kontak.email') }}" class="underline-offset-4 hover:underline">{{ config('pesantren.kontak.email') }}</a></dd>
+                    </div>
+                @endif
             </dl>
             <div class="mt-6 flex flex-wrap gap-3">
                 <x-situs.tombol-wa pesan="Assalamu'alaikum, saya ingin bertanya tentang {{ config('pesantren.nama') }}.">Chat WhatsApp pengurus</x-situs.tombol-wa>
@@ -145,11 +151,22 @@
                     <a href="{{ config('pesantren.kontak.peta_tautan') }}" target="_blank" rel="noopener" class="inline-flex min-h-12 items-center rounded-xl border-2 border-hijau px-6 font-bold text-hijau transition hover:bg-hijau-lembut">Buka di Google Maps</a>
                 @endif
             </div>
+            @if (array_filter(config('pesantren.media_sosial', [])))
+                <p class="mt-8 font-bold text-hijau">Ikuti kegiatan santri</p>
+                <x-situs.media-sosial class="mt-3" />
+            @endif
         </div>
 
         <div data-muncul>
-            @if (filled(config('pesantren.kontak.peta_embed')))
-                <iframe src="{{ config('pesantren.kontak.peta_embed') }}" title="Peta lokasi {{ config('pesantren.nama') }}" class="aspect-4/3 w-full rounded-2xl border border-gray-200" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+            @php
+                $peta = config('pesantren.kontak.peta_embed');
+
+                if (blank($peta) && filled(config('pesantren.kontak.alamat'))) {
+                    $peta = 'https://maps.google.com/maps?output=embed&z=16&q='.rawurlencode(config('pesantren.nama').', '.config('pesantren.kontak.alamat').', '.config('pesantren.kota'));
+                }
+            @endphp
+            @if (filled($peta))
+                <iframe src="{{ $peta }}" title="Peta lokasi {{ config('pesantren.nama') }}" class="aspect-4/3 w-full rounded-2xl border border-gray-200" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
             @else
                 <x-situs.foto petunjuk="peta lokasi Google Maps" class="aspect-4/3 w-full rounded-2xl" />
             @endif
